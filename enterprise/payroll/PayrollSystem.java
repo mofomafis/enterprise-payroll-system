@@ -4,31 +4,74 @@ import enterprise.exceptions.InvalidTaxBracketException;
 import enterprise.workers.Contractor;
 import enterprise.workers.Employee;
 import enterprise.workers.PermanentEmployee;
+import java.util.Scanner;
 
 public class PayrollSystem {
+
+    public static Employee createEmployeeFromInput(Scanner sc) throws InvalidTaxBracketException {
+        System.out.print("Enter Employee Type (1 = Permanent, 2 = Contractor): ");
+        int type = sc.nextInt();
+        sc.nextLine();
+
+        System.out.print("Enter Employee ID Number (e.g. 101): ");
+        String idNumber = sc.nextLine();
+
+        System.out.print("Enter Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Tax ID (e.g. TAX-4501): ");
+        String taxId = sc.nextLine();
+
+        System.out.print("Enter Tax Rate % (0-50): ");
+        double taxRate = sc.nextDouble();
+
+        if (type == 1) {
+            System.out.print("Enter Base Salary: ");
+            Double baseSalary = sc.nextDouble();
+
+            System.out.print("Is Executive? (true/false): ");
+            boolean isExecutive = sc.nextBoolean();
+
+            System.out.print("Enter Bonus Percentage: ");
+            double bonusPct = sc.nextDouble();
+
+            System.out.print("Enter Fixed Allowance: ");
+            double allowance = sc.nextDouble();
+
+            return new PermanentEmployee(idNumber, name, taxId, baseSalary, taxRate, isExecutive, bonusPct, allowance);
+        } else {
+            System.out.print("Enter Hours Worked: ");
+            int hoursWorked = sc.nextInt();
+
+            System.out.print("Enter Hourly Rate: ");
+            double hourlyRate = sc.nextDouble();
+
+            return new Contractor(idNumber, name, taxId, hoursWorked, hourlyRate, taxRate);
+        }
+    }
+
     public static void main(String[] args) {
         System.out.println("=== Enterprise Employee Payroll & Task Execution System ===");
-
-        Employee[] staff = new Employee[4];
-        int count = 0;
+        Scanner sc = new Scanner(System.in);
 
         try {
-            try {
-                staff[count++] = new PermanentEmployee("101", "Aarav Sharma", "TAX-4501", 120000.0, 30.0, true, 15.0, 5000.0);
-                staff[count++] = new PermanentEmployee("102", "Priya Nair", "TAX-4502", 75000.0, 20.0, false, 10.0, 0.0);
-                staff[count++] = new Contractor("201", "Rohan Verma", "TAX-8801", 160, 500.0, 10.0);
-                staff[count++] = new Contractor("202", "Sneha Iyer", "TAX-8802", -10, 400.0, 10.0);
-            } catch (InvalidTaxBracketException e) {
-                System.out.println("Setup Error: " + e.getMessage());
+            System.out.print("Enter number of employees: ");
+            int n = sc.nextInt();
+
+            Employee[] staff = new Employee[n];
+            int count = 0;
+
+            for (int i = 0; i < n; i++) {
+                System.out.println("\n--- Enter Details for Employee " + (i + 1) + " ---");
+                try {
+                    staff[count] = createEmployeeFromInput(sc);
+                    count++;
+                } catch (InvalidTaxBracketException e) {
+                    System.out.println("Setup Error: " + e.getMessage());
+                }
             }
 
-            try {
-                new PermanentEmployee("103", "Test User", "INVALID-99", 50000.0, 15.0, false, 5.0, 0.0);
-            } catch (InvalidTaxBracketException e) {
-                System.out.println("Caught Expected Exception: " + e.getMessage());
-            }
-
-            System.out.println("Total Valid Employees Created: " + Employee.getEmployeeCount());
+            System.out.println("\nTotal Valid Employees Created: " + Employee.getEmployeeCount());
 
             Thread[] threads = new Thread[count];
             for (int i = 0; i < count; i++) {
@@ -52,8 +95,9 @@ public class PayrollSystem {
             System.out.println("\n--- Payroll Execution Log ---");
             System.out.print(Employee.getPayrollLog());
         } catch (Exception e) {
-            System.out.println("Unexpected System Error: " + e.getMessage());
+            System.out.println("Input/System Error: " + e.getMessage());
         } finally {
+            sc.close();
             System.out.println("\n=== Payroll Batch Processing Completed ===");
         }
     }
